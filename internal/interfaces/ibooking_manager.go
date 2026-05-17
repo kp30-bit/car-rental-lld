@@ -3,5 +3,7 @@ package interfaces
 import "rental-system/internal/domain"
 
 type IBookingManager interface {
-	CreateBooking(userId, vehicleNo, days int, vtype domain.VehicleType) *domain.Booking
+	CreateBooking(userID, vehicleNo, days int, vtype domain.VehicleType) *domain.Booking
+	GetBooking(bookingID int) (*domain.Booking, bool)
+	RemoveBooking(bookingID int)
 }

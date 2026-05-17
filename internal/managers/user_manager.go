@@ -1,6 +1,11 @@
 package managers
 
-import "rental-system/internal/domain"
+import (
+	"rental-system/internal/domain"
+	"rental-system/internal/interfaces"
+)
+
+var _ interfaces.IUserManager = (*UserManager)(nil) //compile time check if UserManager struct satisfies UserManager interface
 
 type UserManager struct {
 	UserMap map[int]*domain.Users

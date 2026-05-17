@@ -3,33 +3,48 @@ package managers
 import (
 	"fmt"
 	"rental-system/internal/domain"
+	"rental-system/internal/interfaces"
 	"sync"
 )
 
 type RentalManager struct {
-	BookingMgr     *BookingMgr
-	PaymentMgr     *PaymentMgr
-	VehicleManager *VehicleManager
-	UserManager    *UserManager
+	bookingMgr     interfaces.IBookingManager
+	paymentMgr     interfaces.IPaymentManager
+	vehicleManager interfaces.IVehicleManager
+	userManager    interfaces.IUserManager
 }
 
 var Instance *RentalManager
 var Singleton sync.Once
 
 func NewRentalManager() *RentalManager {
+	return NewRentalManagerWith(
+		NewBookingMgr(),
+		NewPaymentMgr(),
+		NewVehicleManager(),
+		NewUserManager(),
+	)
+}
+
+func NewRentalManagerWith(
+	bookingMgr interfaces.IBookingManager,
+	paymentMgr interfaces.IPaymentManager,
+	vehicleManager interfaces.IVehicleManager,
+	userManager interfaces.IUserManager,
+) *RentalManager {
 	Singleton.Do(func() {
 		Instance = &RentalManager{
-			BookingMgr:     NewBookingMgr(),
-			PaymentMgr:     NewPaymentMgr(),
-			VehicleManager: NewVehicleManager(),
-			UserManager:    NewUserManager(),
+			bookingMgr:     bookingMgr,
+			paymentMgr:     paymentMgr,
+			vehicleManager: vehicleManager,
+			userManager:    userManager,
 		}
 	})
 	return Instance
 }
 
 func (rm *RentalManager) SearchVehicle(vehicleType domain.VehicleType, location domain.Location) []*domain.Vehicle {
-	return rm.VehicleManager.SearchVehicles(vehicleType, location)
+	return rm.vehicleManager.SearchVehicles(vehicleType, location)
 }
 
 func (rm *RentalManager) CreateBooking(
@@ -37,11 +52,11 @@ func (rm *RentalManager) CreateBooking(
 	vehicleType domain.VehicleType,
 	method domain.PaymentMethod,
 ) (*domain.Booking, *domain.Invoice, error) {
-	if rm.UserManager.GetUserById(userID) == nil {
+	if rm.userManager.GetUserById(userID) == nil {
 		return nil, nil, fmt.Errorf("user %d not found", userID)
 	}
 
-	vehicle, ok := rm.VehicleManager.GetVehicle(vehicleNo)
+	vehicle, ok := rm.vehicleManager.GetVehicle(vehicleNo)
 	if !ok {
 		return nil, nil, fmt.Errorf("vehicle %d not found", vehicleNo)
 	}
@@ -52,16 +67,16 @@ func (rm *RentalManager) CreateBooking(
 		return nil, nil, fmt.Errorf("vehicle %d is not of type %d", vehicleNo, vehicleType)
 	}
 
-	booking := rm.BookingMgr.CreateBooking(userID, vehicleNo, days, vehicleType)
+	booking := rm.bookingMgr.CreateBooking(userID, vehicleNo, days, vehicleType)
 
-	invoice, err := rm.PaymentMgr.Pay(method, booking)
+	invoice, err := rm.paymentMgr.Pay(method, booking)
 	if err != nil {
-		rm.BookingMgr.RemoveBooking(booking.BookingId)
+		rm.bookingMgr.RemoveBooking(booking.BookingId)
 		return nil, nil, fmt.Errorf("payment failed: %w", err)
 	}
 
-	if err := rm.VehicleManager.MarkUnavailable(vehicleNo); err != nil {
-		rm.BookingMgr.RemoveBooking(booking.BookingId)
+	if err := rm.vehicleManager.MarkUnavailable(vehicleNo); err != nil {
+		rm.bookingMgr.RemoveBooking(booking.BookingId)
 		return nil, nil, err
 	}
 
@@ -69,7 +84,7 @@ func (rm *RentalManager) CreateBooking(
 }
 
 func (rm *RentalManager) SubmitBooking(bookingID int) error {
-	booking, ok := rm.BookingMgr.GetBooking(bookingID)
+	booking, ok := rm.bookingMgr.GetBooking(bookingID)
 	if !ok {
 		return fmt.Errorf("booking %d not found", bookingID)
 	}
@@ -77,7 +92,7 @@ func (rm *RentalManager) SubmitBooking(bookingID int) error {
 		return fmt.Errorf("booking %d already returned", bookingID)
 	}
 
-	if err := rm.VehicleManager.MarkAvailable(booking.VehicleNo); err != nil {
+	if err := rm.vehicleManager.MarkAvailable(booking.VehicleNo); err != nil {
 		return err
 	}
 

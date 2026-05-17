@@ -10,7 +10,7 @@ import (
 
 func main() {
 	rental := managers.NewRentalManager()
-	seedData(rental)
+	managers.SeedDemoData(rental)
 
 	location := domain.Location{PinCode: 560001}
 
@@ -48,29 +48,6 @@ func main() {
 	fmt.Println("\n=== Search after return (vehicle should be available again) ===")
 	availableAgain := rental.SearchVehicle(domain.TwoWheeler, location)
 	printVehicles(availableAgain)
-}
-
-func seedData(rental *managers.RentalManager) {
-	rental.UserManager.AddUser(&domain.Users{UserId: 1, Name: 101})
-
-	rental.VehicleManager.AddVehicle(&domain.Vehicle{
-		VehicleNo: 101,
-		Type:      domain.TwoWheeler,
-		Status:    domain.Available,
-		Location:  domain.Location{PinCode: 560001},
-	})
-	rental.VehicleManager.AddVehicle(&domain.Vehicle{
-		VehicleNo: 102,
-		Type:      domain.FourWheeler,
-		Status:    domain.Available,
-		Location:  domain.Location{PinCode: 560001},
-	})
-	rental.VehicleManager.AddVehicle(&domain.Vehicle{
-		VehicleNo: 201,
-		Type:      domain.TwoWheeler,
-		Status:    domain.Available,
-		Location:  domain.Location{PinCode: 110001},
-	})
 }
 
 func printVehicles(vehicles []*domain.Vehicle) {

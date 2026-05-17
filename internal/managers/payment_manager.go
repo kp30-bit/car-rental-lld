@@ -3,7 +3,10 @@ package managers
 import (
 	"fmt"
 	"rental-system/internal/domain"
+	"rental-system/internal/interfaces"
 )
+
+var _ interfaces.IPaymentManager = (*PaymentMgr)(nil) //compile time check if PaymentMgr struct satisfies PaymentMgr interface
 
 // PaymentMgr is the strategy context: it runs the shared payment workflow
 // and delegates only the channel-specific charge step to a PaymentStrategy.

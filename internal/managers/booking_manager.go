@@ -1,6 +1,11 @@
 package managers
 
-import "rental-system/internal/domain"
+import (
+	"rental-system/internal/domain"
+	"rental-system/internal/interfaces"
+)
+
+var _ interfaces.IBookingManager = (*BookingMgr)(nil)
 
 type BookingMgr struct {
 	BookingMap map[int]*domain.Booking

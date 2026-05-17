@@ -3,7 +3,10 @@ package managers
 import (
 	"fmt"
 	"rental-system/internal/domain"
+	"rental-system/internal/interfaces"
 )
+
+var _ interfaces.IVehicleManager = (*VehicleManager)(nil) //compile time check if VehicleManager struct satisfies VehicleManager interface
 
 type VehicleManager struct {
 	VehicleMap map[int]*domain.Vehicle
